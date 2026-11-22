@@ -1,16 +1,13 @@
 return {
     "petertriho/nvim-scrollbar",
-    config = function()
-        require("scrollbar").setup({
-            excluded_buftypes = {
-                "nofile",
-                "terminal",
-                "prompt",
-            },
-            excluded_filetypes = {
-                "fugitiveblame",
-            },
-        })
-        require("scrollbar.handlers.gitsigns").setup()
-    end,
+    -- The gitsigns provider reads the hunks of a loaded gitsigns
+    dependencies = { "lewis6991/gitsigns.nvim" },
+    opts = {
+        -- A keyed table adds to the defaults, which cover the terminal and the pickers
+        exclude = {
+            buftypes = { nofile = true, prompt = true },
+            filetypes = { fugitiveblame = true },
+        },
+        providers = { gitsigns = true },
+    },
 }

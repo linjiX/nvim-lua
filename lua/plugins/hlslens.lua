@@ -75,11 +75,6 @@ return {
         vim.api.nvim_set_hl(0, "HlSearchLens", { link = "DiagnosticUnnecessary", default = true })
         vim.api.nvim_set_hl(0, "HlSearchLensNear", { link = "DiagnosticInfo", default = true })
 
-        local ok, scrollbar = pcall(require, "scrollbar.handlers.search")
-        if ok then
-            scrollbar.setup()
-        end
-
         return {}
     end,
 }
