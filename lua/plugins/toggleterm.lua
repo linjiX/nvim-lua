@@ -839,7 +839,7 @@ local function get_keys()
         {
             "<M-s>",
             function()
-                open({ vertical = false })
+                open({ vertical = false, size= 20 })
             end,
             desc = "Below Split Terminal",
             mode = { "n", "t" },
