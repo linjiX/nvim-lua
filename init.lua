@@ -142,6 +142,7 @@ require("config.buffer").setup()
 require("config.diagnostic").setup()
 require("config.star").setup()
 require("config.jq").setup()
+require("config.ime").setup()
 require("config.lazy").setup()
 
 vim.cmd.colorscheme("tokyonight-night")
