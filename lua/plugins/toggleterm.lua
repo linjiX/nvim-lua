@@ -839,7 +839,8 @@ local function get_keys()
         {
             "<M-s>",
             function()
-                open({ vertical = false, size= 20 })
+                local size = vim.bo.buftype ~= "terminal" and 20 or nil
+                open({ vertical = false, size = size })
             end,
             desc = "Below Split Terminal",
             mode = { "n", "t" },
