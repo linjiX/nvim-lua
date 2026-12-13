@@ -1,3 +1,5 @@
+local utility = require("config.utility")
+
 local M = {}
 
 --- How young a file has to be to count as created rather than changed
@@ -19,23 +21,6 @@ local function is_watched_by_nvim(client, method)
     )
     -- Dynamic registration only, so `supports_method` stays false until the server registers
     return dynamic_registration and client:supports_method(method) or false
-end
-
----@return table<string, boolean>
-local function get_loaded_file_paths()
-    local paths = {}
-
-    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        local path = vim.api.nvim_buf_is_loaded(buf)
-            and vim.bo[buf].buftype == ""
-            and vim.api.nvim_buf_get_name(buf)
-
-        if path and path ~= "" then
-            paths[vim.fn.resolve(path)] = true
-        end
-    end
-
-    return paths
 end
 
 ---@param client vim.lsp.Client
@@ -68,7 +53,7 @@ end
 function M.notify_changed(paths)
     local method = vim.lsp.protocol.Methods.workspace_didChangeWatchedFiles
 
-    local loaded = get_loaded_file_paths()
+    local loaded = utility.get_file_buffers()
 
     ---@type { path: string, event: lsp.FileEvent }[]
     local changes = {}
