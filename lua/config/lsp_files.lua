@@ -42,7 +42,7 @@ end
 ---@return string[]
 local function get_workspace_dirs(client)
     return vim.tbl_map(function(folder)
-        return vim.fn.resolve(vim.uri_to_fname(folder.uri))
+        return vim.fn.resolve(vim.uri.to_fname(folder.uri))
     end, client.workspace_folders or {})
 end
 
@@ -83,7 +83,7 @@ function M.notify_changed(paths)
             table.insert(changes, {
                 path = resolved,
                 event = {
-                    uri = vim.uri_from_fname(path),
+                    uri = vim.uri.from_fname(path),
                     type = stat and get_file_change_type(stat) or FileChangeType.Deleted,
                 },
             })
