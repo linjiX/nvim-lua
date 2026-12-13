@@ -118,24 +118,23 @@ function M.is_commit_id(target)
     return target and #target >= 7 and #target <= 40 and target:match("^[0-9a-f]+$")
 end
 
----@param buf integer
----@return boolean
-local function is_file_buffer(buf)
-    return vim.api.nvim_buf_is_loaded(buf)
-        and vim.bo[buf].buflisted
-        and vim.bo[buf].buftype == ""
-        and vim.api.nvim_buf_get_name(buf) ~= ""
-end
+---@return table<string, integer> the loaded file buffers by resolved path
+function M.get_file_buffers()
+    local buffers = {}
 
---- Reload unmodified file buffers whose files changed on disk. A bare `:checktime` run from a
---- callback is postponed until a typed command is processed, so check the buffers one by one.
----@return nil
-function M.reload_buffers()
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if is_file_buffer(buf) and not vim.bo[buf].modified then
-            pcall(vim.cmd, ("checktime %d"):format(buf))
+        -- A directory opens as a buffer that leaves `buftype` empty
+        local path = vim.api.nvim_buf_is_loaded(buf)
+            and vim.bo[buf].buftype == ""
+            and vim.bo[buf].filetype ~= "directory"
+            and vim.api.nvim_buf_get_name(buf)
+
+        if path and path ~= "" then
+            buffers[vim.fn.resolve(path)] = buf
         end
     end
+
+    return buffers
 end
 
 ---@return string

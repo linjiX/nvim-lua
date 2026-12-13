@@ -118,21 +118,36 @@ local changed_paths = {}
 ---@type integer?
 local settle_deadline = nil
 
+--- Neovim stops watching a buffer whose file disappeared and rearms it only on a read or a
+--- write, so a file that comes back leaves the buffer stale
+---@param paths string[]
+---@return nil
+local function reload_restored(paths)
+    local buffers = utility.get_file_buffers()
+
+    for _, path in ipairs(paths) do
+        local buf = buffers[vim.fn.resolve(path)]
+        -- Reloading a modified buffer would block the refresh on the `W12` prompt
+        if buf and not vim.bo[buf].modified then
+            pcall(vim.cmd, ("checktime %d"):format(buf))
+        end
+    end
+end
+
 local flush = vim.schedule_wrap(function()
     local paths = vim.tbl_keys(changed_paths)
     changed_paths = {}
     settle_deadline = nil
 
-    -- A `:checktime` from a file watcher reloads nothing while a terminal keeps the focus
-    utility.reload_buffers()
+    reload_restored(paths)
     lsp_files.notify_changed(paths)
 
     -- The git status views reload synchronously, so keep them out of this refresh
     schedule_git_status_reload(paths)
 end)
 
---- Refreshes the buffers, the LSP clients and the git status views once the events settle
---- down. Stays fast event safe, so a `uv_fs_event_t` callback can call it.
+--- Refreshes the stale buffers, the LSP clients and the git status views once the events
+--- settle down. Stays fast event safe, so a `uv_fs_event_t` callback can call it.
 ---@param paths string[]
 function M.schedule(paths)
     for _, path in ipairs(paths) do
