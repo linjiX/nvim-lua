@@ -5,6 +5,7 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     event = "VeryLazy",
     opts = function()
+        ---@type { get: (fun(): string?), has: (fun(): boolean) }
         local mode = require("noice").api.status.mode
 
         vim.opt.showmode = false
