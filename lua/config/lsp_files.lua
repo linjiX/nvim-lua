@@ -36,6 +36,7 @@ end
 ---@return boolean
 local function is_below(dirs, path)
     return vim.iter(dirs):any(function(dir)
+        ---@cast dir string
         return vim.fs.relpath(dir, path) ~= nil
     end)
 end
@@ -83,14 +84,12 @@ function M.notify_changed(paths)
         if not is_watched_by_nvim(client, method) then
             -- A server has no use for a file outside the directories it was given
             local dirs = get_workspace_dirs(client)
-            local events = vim.iter(changes)
-                :filter(function(change)
-                    return is_below(dirs, change.path)
-                end)
-                :map(function(change)
-                    return change.event
-                end)
-                :totable()
+            local events = {}
+            for _, change in ipairs(changes) do
+                if is_below(dirs, change.path) then
+                    table.insert(events, change.event)
+                end
+            end
 
             if #events > 0 then
                 client:notify(method, { changes = events })

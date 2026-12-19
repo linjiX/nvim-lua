@@ -59,6 +59,7 @@ local function reload_fugitive_status(paths)
 
         return worktree ~= ""
             and vim.iter(paths):any(function(path)
+                ---@cast path string
                 return vim.fs.relpath(worktree, vim.fn.resolve(path)) ~= nil
             end)
     end)

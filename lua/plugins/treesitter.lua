@@ -30,12 +30,10 @@ return {
     config = function()
         require("nvim-treesitter").install(parsers)
 
-        local filetypes = vim.iter(parsers)
-            :map(function(parser)
-                return vim.treesitter.language.get_filetypes(parser)
-            end)
-            :flatten()
-            :totable()
+        local filetypes = {}
+        for _, parser in ipairs(parsers) do
+            vim.list_extend(filetypes, vim.treesitter.language.get_filetypes(parser))
+        end
 
         vim.api.nvim_create_autocmd("FileType", {
             group = vim.api.nvim_create_augroup("MyTreesitter", { clear = true }),
