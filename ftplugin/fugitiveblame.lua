@@ -4,7 +4,8 @@ local get_script_function = require("plugins.fugitive").get_script_function
 vim.b.did_ftplugin = true
 vim.fn["fugitive#BlameFileType"]()
 
-vim.opt_local.listchars:remove({ "precedes", "extends" })
+vim.opt_local.listchars:remove("precedes")
+vim.opt_local.listchars:remove("extends")
 
 window.bind_cursorline()
 vim.api.nvim_clear_autocmds({ group = "fugitive_blame", event = { "WinLeave", "WinEnter" } })
